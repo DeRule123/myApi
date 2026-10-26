@@ -431,5 +431,8 @@ FodyWeavers.xsd
 .env*
 !.env.example
 
+# db files
+*.db
+
 # macOS
 .DS_Store
