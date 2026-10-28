@@ -11,10 +11,21 @@ builder.Services.AddDbContext<DataContext>(options =>
 
 builder.Services.AddCors(options =>
 {
-    options.AddDefaultPolicy(policy =>
+    var origins = new List<string>();
+    var blazorHttpUrl = builder.Configuration.GetConnectionString("blazorUIhttp");
+    var blazorHttpsUrl = builder.Configuration.GetConnectionString("blazorUIhttps");
+
+    if (builder.Environment.EnvironmentName == "Development")
     {
-        policy.WithOrigins("https://localhost:7157")
-        .AllowAnyHeader().AllowAnyMethod();
+        origins.Add(!string.IsNullOrEmpty(blazorHttpUrl) ? blazorHttpUrl : "http://localhost:5149");
+    }
+    origins.Add(!string.IsNullOrEmpty(blazorHttpsUrl) ? blazorHttpsUrl : builder.Environment.EnvironmentName == "Development" ? "https://localhost:5149" : "https://localhost:5157");
+
+    options.AddPolicy("AllowBlazorUI", policy =>
+    {
+        policy.WithOrigins(origins.ToArray())
+        .AllowAnyHeader()
+        .AllowAnyMethod();
     });
 });
 
