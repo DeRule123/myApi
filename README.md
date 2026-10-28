@@ -38,19 +38,40 @@ The project autmatically creates the SQLite db on first run. The schema is manag
 
 ## API Endpoints
 ### Workouts
-//TODO list all workout enpoints
+- GET (route) - All workouts
+- GET (route) - All exercises in workout w
+- POST (route) - Add new workout w
+- POST (route) - Add new exercise e in workout w
+- PUT (route) - Move exercise e from workout wa to wb
+- DEL (route) - Remove workout w
 
-### Routines
-//TODO list all endpoints for the routines
+
+### Learning
+- GET (route) - All subjects
+- GET (route) - All days for studying subject s
+- GET (route) - All subjects to study on day d
+- POST (route) - Add new subject for day d
+- POST (route) - Add new subject for days d[]
+- PUT (route) - Swap subject sa for subject sb on day d
+- PUT (route) - Swap day da for day db for subject s
+- DEL (route) - Remove subject s
 
 ### To do list
-//TODO list all endpoints for the to do lists
+- GET (route) - All items
+- GET (route) - All completed items
+- POST (route) - Add new item
+- PUT (route) - Mark item completed property to true/false
+- DEL (route) - Delete completed item
+- DEL (route) - Delete all completed
 
 ### Dashboard and Analytics
 //TODO list all endpoints for the dashboard and analytics feature
 
 ### Diary
-//TODO list all endpoints for the diary
+- GET (route) - All diary entries
+- GET (route) - Diary entries for date d
+- POST (route) - Add new entry
+- DEL (route) - Remove entry
 
 ### Backend Architecture
 - Controllers:
