@@ -17,6 +17,9 @@
 - [ ] Set up Agent for the PR process
 - [ ] Create workflow for builds
 
+## Configuration
+- [ ] Set up json config for the environments
+
 
 
 
