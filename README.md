@@ -57,12 +57,15 @@ The project autmatically creates the SQLite db on first run. The schema is manag
 - DEL (route) - Remove subject s
 
 ### To do list
-- GET (route) - All items
-- GET (route) - All completed items
-- POST (route) - Add new item
-- PUT (route) - Mark item completed property to true/false
-- DEL (route) - Delete completed item
-- DEL (route) - Delete all completed
+All use route: /home/ToDos
+- GET: route/all - All items
+- GET: route/remaining - All remaining items
+- GET: route/completed - All completed items
+- POST route/add - Add new item
+- PUT route/{id}/complete - Mark item with id {id} completed property to true
+- PUT route/{id}/uncomplete - Mark item with id {id} completed property to false
+- DEL route/{id}/finish - Delete completed item with id {id}
+- DEL route/all/finish - Delete all completed
 
 ### Dashboard and Analytics
 //TODO list all endpoints for the dashboard and analytics feature

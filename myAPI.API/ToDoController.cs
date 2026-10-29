@@ -14,22 +14,12 @@ namespace myAPI.API
     {
 
         private readonly DataContext _context;
+        private readonly ToDoControllerHelper _helper;
 
         public ToDoController(DataContext context)
         {
             _context = context;
-        }
-        public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemainingOrCompleted(bool completed)
-        {
-            var remainingOrCompletedTodos = await _context.ToDos.Where(t => t.Completed == completed).ToListAsync();
-
-            if (remainingOrCompletedTodos == null)
-                return new List<ToDo>();
-
-            else
-            {
-                return remainingOrCompletedTodos;
-            }
+            _helper = new ToDoControllerHelper(_context);
         }
 
         [HttpGet("all")]
@@ -43,7 +33,7 @@ namespace myAPI.API
         [HttpGet("remaining")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemaining()
         {
-            var remainingToDos = await GetAllRemainingOrCompleted(false);
+            var remainingToDos = await _helper.GetAllRemainingOrCompleted(false);
 
             if (remainingToDos == null || remainingToDos.Value?.Count() == 0)
             {
@@ -56,7 +46,7 @@ namespace myAPI.API
         [HttpGet("completed")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAllCompleted()
         {
-            var completedToDos = await GetAllRemainingOrCompleted(true);
+            var completedToDos = await _helper.GetAllRemainingOrCompleted(true);
 
             if (completedToDos == null || completedToDos.Value?.Count() == 0)
                 return new List<ToDo>();
@@ -78,26 +68,40 @@ namespace myAPI.API
             return CreatedAtAction(nameof(ToDo), new { id = toDo.Id }, toDo);
         }
 
-        [HttpPost("{id}/complete")]
+        [HttpPut("{id}/complete")]
         public async Task<IActionResult> MarkToDoAsCompleted(int id)
         {
-            try
-            {
-                var toDo = await _context.ToDos.FindAsync(id);
-                if (toDo == null)
-                {
-                    return NotFound($"To do with ID {id} not found");
-                }
+            int statusCode = await _helper.SetCompletionPropertyOfToDo(id, true);
 
-                toDo.Completed = true;
-                await _context.SaveChangesAsync();
+            if (statusCode == 201)
+                return Ok(new {message = "Marked to do item as completed"});
 
-                return Ok( new { message = $"To do with ID {id} set to completed" });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { error = $"An error occured while setting the to do item as completed: {ex.Message}"});
-            }
+            if (statusCode == 404)
+                return NotFound( new { error = "To do item does not exist"});
+
+            else if (statusCode == 417)
+                return StatusCode(417, new { error = "To do item is already set to complete"});
+
+            else
+                return StatusCode(500, new { error = "Unable to complete request"});
+        }
+
+        [HttpPut("{id}/uncomplete")]
+        public async Task<IActionResult> MarkToDoAsUncomplete(int id)
+        {
+            int statusCode = await _helper.SetCompletionPropertyOfToDo(id, false);
+
+            if (statusCode == 201)
+                return Ok(new {message = "Marked to do item as not completed"});
+
+            if (statusCode == 404)
+                return NotFound(new { error = "To do item does not exist"});
+
+            else if (statusCode == 417)
+                return StatusCode(417, new { error = "To do item is already set to not complete"});
+
+            else
+                return StatusCode(500, new { error = "Unable to complete request"});
         }
 
         [HttpDelete("{id}/finish")]
@@ -126,12 +130,12 @@ namespace myAPI.API
 
         
 
-        [HttpDelete("all/completed")]
+        [HttpDelete("all/finish")]
         public async Task<IActionResult> DeleteAllCompleted()
         {
             try
             {
-                var completedToDos = await GetAllRemainingOrCompleted(true);
+                var completedToDos = await _helper.GetAllRemainingOrCompleted(true);
                 if (completedToDos != null)
                 {
                     var taretCount = completedToDos.Value?.Count();
@@ -153,5 +157,52 @@ namespace myAPI.API
             }
         }
 
+    }
+
+    internal class ToDoControllerHelper
+    {
+        private readonly DataContext _context;
+        public ToDoControllerHelper(DataContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemainingOrCompleted(bool completed)
+        {
+            var remainingOrCompletedTodos = await _context.ToDos.Where(t => t.Completed == completed).ToListAsync();
+
+            if (remainingOrCompletedTodos == null)
+                return new List<ToDo>();
+
+            else
+            {
+                return remainingOrCompletedTodos;
+            }
+        }
+
+        public async Task<int> SetCompletionPropertyOfToDo(int id, bool completed)
+        {
+            try
+            {
+                var toDo = await _context.ToDos.FindAsync(id);
+
+                if (toDo == null)
+                    return 404;
+
+                if (toDo.Completed != completed)
+                {
+                    toDo.Completed = completed;
+                    await _context.SaveChangesAsync();
+
+                    return 200;
+                }
+                return 417;
+            }
+
+            catch (Exception ex)
+            {
+                return 500;
+            }
+        }
     }
 }
