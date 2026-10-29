@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+    "profiles": {
+      "Development_http": {
+        "commandName": "Project",
+        "dotnetRunMessages": true,
+        "launchBrowser": true,
+        "applicationUrl": "http://localhost:5236",
+        "environmentVariables": {
+          "ASPNETCORE_ENVIRONMENT": "Development",
+          "API_PROTOCOL": "http"
+        }
+      },
+      "Development_https": {
+        "commandName": "Project",
+        "dotnetRunMessages": true,
+        "launchBrowser": true,
+        "applicationUrl": "https://localhost:5236",
+        "environmentVariables": {
+          "ASPNETCORE_ENVIRONMENT": "Development",
+          "API_PROTOCOL": "https"
+        }
+      },
+      "Production": {
+        "commandName": "Project",
+        "dotnetRunMessages": true,
+        "launchBrowser": false,
+        "applicationUrl": "https://localhost:5158",
+        "environmentVariables": {
+          "ASPNETCORE_ENVIRONMENT": "Production",
+          "API_PROTOCOL": "https"
+        }
+      }
+    }
+  }
