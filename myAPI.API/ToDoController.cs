@@ -1,4 +1,10 @@
+using System.Net.WebSockets;
+using System.Reflection.Metadata.Ecma335;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using myAPI.Data;
+using myAPI.Data.Entity;
 
 namespace myAPI.API
 {
@@ -6,23 +12,146 @@ namespace myAPI.API
     [Route("/home/[controller]")]
     public class ToDoController : ControllerBase
     {
-        //[HttpGet("all")]
-        //method to get the list of items to do. Need a bool for completed
 
-        //[HttpGet("remaining")]
-        //method to get the items not completed
+        private readonly DataContext _context;
 
-        //[HttpGet("completed")]
-        //method to get all the items completed
+        public ToDoController(DataContext context)
+        {
+            _context = context;
+        }
+        public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemainingOrCompleted(bool completed)
+        {
+            var remainingOrCompletedTodos = await _context.ToDos.Where(t => t.Completed == completed).ToListAsync();
 
-        //[HttpDelete("finish/[id]")]
-        //remove a completed item from the list to finish the process
+            if (remainingOrCompletedTodos == null)
+                return new List<ToDo>();
 
-        //[HttpDelete("all")]
-        //method to complete finish all completed items
+            else
+            {
+                return remainingOrCompletedTodos;
+            }
+        }
 
-        //[HttpPost("add")]
-        //Add a new item for the to do list
+        [HttpGet("all")]
+        public async Task<ActionResult<IEnumerable<ToDo>>> GetAll()
+        {
+            var todos = await _context.ToDos.ToListAsync();
+
+            return todos;
+        }
+
+        [HttpGet("remaining")]
+        public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemaining()
+        {
+            var remainingToDos = await GetAllRemainingOrCompleted(false);
+
+            if (remainingToDos == null || remainingToDos.Value?.Count() == 0)
+            {
+                return new List<ToDo>();
+            }
+
+            return remainingToDos;
+        }
+
+        [HttpGet("completed")]
+        public async Task<ActionResult<IEnumerable<ToDo>>> GetAllCompleted()
+        {
+            var completedToDos = await GetAllRemainingOrCompleted(true);
+
+            if (completedToDos == null || completedToDos.Value?.Count() == 0)
+                return new List<ToDo>();
+
+            return completedToDos;
+        }
+
+        [HttpPost("add")]
+        public async Task<IActionResult> CreateToDo([FromBody] ToDo toDo)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            _context.ToDos.Add(toDo);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(ToDo), new { id = toDo.Id }, toDo);
+        }
+
+        [HttpPost("{id}/complete")]
+        public async Task<IActionResult> MarkToDoAsCompleted(int id)
+        {
+            try
+            {
+                var toDo = await _context.ToDos.FindAsync(id);
+                if (toDo == null)
+                {
+                    return NotFound($"To do with ID {id} not found");
+                }
+
+                toDo.Completed = true;
+                await _context.SaveChangesAsync();
+
+                return Ok( new { message = $"To do with ID {id} set to completed" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"An error occured while setting the to do item as completed: {ex.Message}"});
+            }
+        }
+
+        [HttpDelete("{id}/finish")]
+        public async Task<IActionResult> DeleteToDo(int id)
+        {
+            try
+            {
+                var toDo = await _context.ToDos.FindAsync(id);
+
+                if (toDo == null)
+                    return NotFound($"To do with ID {id} not found");
+
+                if (toDo.Completed == true)
+                {
+                    _context.ToDos.Remove(toDo);
+                    await _context.SaveChangesAsync();
+                }
+                return Ok( new { message = $"To do with ID {id} deleted" } );
+            }
+
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"An error occured when trying to delete the to do from the list: {ex.Message}"});
+            }
+        }
+
+        
+
+        [HttpDelete("all/completed")]
+        public async Task<IActionResult> DeleteAllCompleted()
+        {
+            try
+            {
+                var completedToDos = await GetAllRemainingOrCompleted(true);
+                if (completedToDos != null)
+                {
+                    var taretCount = completedToDos.Value?.Count();
+                    var deletedCount = await _context.Database.ExecuteSqlRawAsync(
+                        "DELETE FROM ToDos WHERE completed = {0}", true
+                    );
+
+                    if (deletedCount == taretCount)
+                        return Ok(new { message = "All completed items successfuly deleted"});
+
+                    return StatusCode(409, new { error = $"Attempted to delete all completed items but there was a mismatch"});
+                }
+
+                return StatusCode(500, new {error = "Unable to complete the process due to a null exception"});
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"The server encountered an exception with the request: {ex.Message}"});
+            }
+        }
 
     }
 }
