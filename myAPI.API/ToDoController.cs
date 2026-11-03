@@ -1,8 +1,6 @@
-using System.Net.WebSockets;
-using System.Reflection.Metadata.Ecma335;
+using System;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using myAPI.Data;
 using myAPI.Data.Entity;
 
@@ -25,47 +23,82 @@ namespace myAPI.API
         [HttpGet("all")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAll()
         {
-            var todos = await _context.ToDos.ToListAsync();
+            try
+            {
+                var toDos = await _context.ToDos.ToListAsync();
+                if (toDos == null || toDos.Count == 0)
+                    return new List<ToDo>();
 
-            return todos;
+                return toDos;
+            }
+
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception in getting all ToDos {ex}");
+                return new List<ToDo>();
+            }
         }
 
         [HttpGet("remaining")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemaining()
         {
-            var remainingToDos = await _helper.GetAllRemainingOrCompleted(false);
-
-            if (remainingToDos == null || remainingToDos.Value?.Count() == 0)
+            try
             {
+                var remainingToDos = await _helper.GetAllRemainingOrCompleted(false);
+
+                if (remainingToDos == null)
+                {
+                    return new List<ToDo>();
+                }
+
+                return remainingToDos;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error when trying to get all remaining ToDos: {ex.Message}");
+
                 return new List<ToDo>();
             }
-
-            return remainingToDos;
         }
 
         [HttpGet("completed")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAllCompleted()
         {
-            var completedToDos = await _helper.GetAllRemainingOrCompleted(true);
+            try
+            {
+                var completedToDos = await _helper.GetAllRemainingOrCompleted(true);
 
-            if (completedToDos == null || completedToDos.Value?.Count() == 0)
+                if (completedToDos == null)
+                    return new List<ToDo>();
+
+                return completedToDos;   
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error when trying to get all completed ToDos: {ex.Message}");
                 return new List<ToDo>();
-
-            return completedToDos;
+            }
         }
 
         [HttpPost("add")]
         public async Task<IActionResult> CreateToDo([FromBody] ToDo toDo)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                return BadRequest(ModelState);
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
+
+                _context.ToDos.Add(toDo);
+                await _context.SaveChangesAsync();
+
+                return CreatedAtAction(nameof(ToDo), new { id = toDo.Id }, toDo);
             }
-
-            _context.ToDos.Add(toDo);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(ToDo), new { id = toDo.Id }, toDo);
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"Unable to complete request due to exception: {ex.Message}"});
+            }
         }
 
         [HttpPut("{id}/complete")]

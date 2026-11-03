@@ -1,0 +1,68 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using myAPI.Data;
+using myAPI.Data.Entity;
+
+namespace myAPI.API
+{
+    [ApiController]
+    [Route("/home/[controller]")]
+    public class DiaryController : ControllerBase
+    {
+        private readonly DataContext _context;
+
+        public DiaryController(DataContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet("all")]
+        public async Task<ActionResult<IEnumerable<DiaryEntry>>> GetAll()
+        {
+            try
+            {
+                var diaryEntries = await _context.DiaryEntries.ToListAsync();
+                if (diaryEntries == null)
+                    return new List<DiaryEntry>();
+
+                return diaryEntries;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Encountered exception when trying to get all diary entries: {ex.Message}");
+                return new List<DiaryEntry>();
+            }
+        }
+
+        [HttpGet("entry/{date}")]
+        public async Task<ActionResult<string>> GetEntry(string date)
+        {
+            DateTime entryDate;
+            if (!DateTime.TryParse(date, out entryDate))
+            {
+                return string.Empty;
+            }
+
+            if (entryDate < DateTime.Now)
+            {
+                try
+                {
+                    var diaryEntry = await _context.DiaryEntries.FirstOrDefaultAsync(d => d.Date == entryDate);
+                    if (diaryEntry != null)
+                        return diaryEntry.Entry;
+
+                    return string.Empty;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Encountered and exception: {ex.Message}");
+                    return string.Empty;
+                }
+            }
+            return string.Empty;
+
+            // need to hadle if the date is in the future
+
+        }
+    }
+}
