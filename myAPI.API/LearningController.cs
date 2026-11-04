@@ -104,5 +104,45 @@ namespace myAPI.API
             }
         }
 
+        [HttpPut("add/{day}/{subject}")]
+        public async Task<IActionResult> AddSubjectForDay(string day, string subject)
+        {
+            try
+            {
+                var learning = await _context.Learnings.FirstOrDefaultAsync(l => l.Day == day);
+                if (learning == null)
+                    return BadRequest();
+
+                if (learning.Subjects.Contains(subject))
+                    return StatusCode(417, new { error = "That subject is already in that learning entry" });
+
+                learning.Subjects.Add(subject);
+                await _context.SaveChangesAsync();
+                return Ok(new { message = $"subject added for learning on day {day}" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"Unable to perform request: {ex.Message}"});
+            }
+        }
+
+        [HttpDelete("remove/{subject}/{day}")]
+        public async Task<IActionResult> RemoveSubjectForDay(string subject, string day)
+        {
+            try
+            {
+                var learning = await _context.Learnings.FirstOrDefaultAsync(l => l.Day == day && l.Subjects.Contains(subject));
+                if (learning == null)
+                    return BadRequest();
+
+                learning.Subjects.Remove(subject);
+                await _context.SaveChangesAsync();
+                return Ok( new { message = $"Successfully removed subject {subject} for day {day}"});
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"Unable to perform request due to the following exception: {ex.Message}"});
+            }
+        }
     }
 }
