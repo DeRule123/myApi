@@ -64,5 +64,24 @@ namespace myAPI.API
             // need to hadle if the date is in the future
 
         }
+
+        [HttpPost("add")]
+        public async Task<IActionResult> CreateDiaryEntry([FromBody] DiaryEntry diaryEntry)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                    return BadRequest(ModelState);
+
+                _context.DiaryEntries.Add(diaryEntry);
+                await _context.SaveChangesAsync();
+
+                return CreatedAtAction(nameof(DiaryEntry), new { id = diaryEntry.Id }, diaryEntry);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = $"Unable to complete the request due to exception: {ex.Message}" });
+            }
+        }
     }
 }
