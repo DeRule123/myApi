@@ -87,7 +87,7 @@ namespace myAPI.API
                 if (!ModelState.IsValid)
                     return BadRequest();
 
-                var learningInDB = await _context.Learnings.FindAsync(learning.Id);
+                var learningInDB = await _context.Learnings.FirstOrDefaultAsync(l => l.Day == learning.Day);
                 if (learningInDB != null)
                     return StatusCode(417, new { error = "A learing item with that day already exist, update the subjects for that instead of adding new"});
 

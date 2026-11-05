@@ -90,6 +90,10 @@ namespace myAPI.API
                     return BadRequest(ModelState);
                 }
 
+                var toDoInDB = await _context.ToDos.FirstOrDefaultAsync(t => t.Item == toDo.Item);
+                if (toDoInDB != null)
+                    return StatusCode(417, new { error = "That to do item already exists in the db"});
+
                 _context.ToDos.Add(toDo);
                 await _context.SaveChangesAsync();
 

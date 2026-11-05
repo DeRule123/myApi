@@ -103,10 +103,6 @@ namespace myAPI.API.Controllers
                 if (!ModelState.IsValid)
                     return BadRequest();
 
-                var workoutDBEntry = await _context.Workouts.FirstOrDefaultAsync(w => w.Id == workout.Id);
-                if (workoutDBEntry != null)
-                    return StatusCode(417, new { error = "A workout with that Id already exists"});
-
                 _context.Workouts.Add(workout);
                 await _context.SaveChangesAsync();
                 return CreatedAtAction(nameof(Workout), new { id = workout.Id }, workout);
