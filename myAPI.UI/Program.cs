@@ -1,4 +1,3 @@
-using Microsoft.VisualBasic;
 using myAPI.UI.Components;
 
 var builder = WebApplication.CreateBuilder(args);
