@@ -36,7 +36,7 @@ namespace myAPI.API
         }
 
         [HttpGet("{subject}/days")]
-        public async Task<List<string>> GetDaysForSubject(string subject)
+        public async Task<ActionResult<IEnumerable<string>>> GetDaysForSubject(string subject)
         {
             try
             {
@@ -63,7 +63,7 @@ namespace myAPI.API
         }
 
         [HttpGet("{day}/subjects")]
-        public async Task<List<string>> GetSubjectsForDay(string day)
+        public async Task<ActionResult<IEnumerable<string>>> GetSubjectsForDay(string day)
         {
             try
             {
@@ -87,7 +87,7 @@ namespace myAPI.API
                 if (!ModelState.IsValid)
                     return BadRequest();
 
-                var learningInDB = await _context.Learnings.FirstOrDefaultAsync(l => l.Day == learning.Day);
+                var learningInDB = await _context.Learnings.FindAsync(learning.Id);
                 if (learningInDB != null)
                     return StatusCode(417, new { error = "A learing item with that day already exist, update the subjects for that instead of adding new"});
 

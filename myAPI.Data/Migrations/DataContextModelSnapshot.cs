@@ -101,10 +101,6 @@ namespace myAPI.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Variant")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("WorkoutId")
                         .HasColumnType("INTEGER");
 
