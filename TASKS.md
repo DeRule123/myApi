@@ -1,6 +1,5 @@
 # TASKS
 ## API
-- [ ] Create endpoints for the different tables
 - [ ] Add Analytics functionality
 
 ## UI
@@ -24,3 +23,4 @@
 
 
 ## Completed
+- [x] Create endpoints for the different tables
