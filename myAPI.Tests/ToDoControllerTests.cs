@@ -264,5 +264,115 @@ namespace myAPI.Tests
             var objectResult = result as ObjectResult;
             Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
         }
+
+        [Test]
+        public void Test_MarkToDoAsCompleted_WhenCalledWhenEmptyDB_ReturnsNotfound()
+        {
+            // Act
+            var result = _controller.MarkToDoAsCompleted(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_MarkToDoAsCompleted_WhenCalledWithExistingToDo_Returns200()
+        {
+            // Arrange
+            var existingToDo = new ToDo { Item = "Existing task", Completed = false };
+            _testContext.ToDos.Add(existingToDo);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.MarkToDoAsCompleted(existingToDo.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_MarkToDoAsCompleted_WhenCalledWithCompletedToDo_Returns417()
+        {
+            // Arrange
+            var existingToDo = new ToDo { Item = "Existing task", Completed = true };
+            _testContext.ToDos.Add(existingToDo);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.MarkToDoAsCompleted(existingToDo.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(417));
+        }
+
+        [Test]
+        public void Test_MarkToDoAsCompleted_WhenExceptionOccurs_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new ToDoController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.MarkToDoAsCompleted(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_MarkToDoAsNotompleted_WhenCalledWithExistingToDo_Returns200()
+        {
+            // Arrange
+            var existingToDo = new ToDo { Item = "Existing task", Completed = true };
+            _testContext.ToDos.Add(existingToDo);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.MarkToDoAsUncomplete(existingToDo.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_MarkToDoAsNotCompleted_WhenCalledWithNotCompletedToDo_Returns417()
+        {
+            // Arrange
+            var existingToDo = new ToDo { Item = "Existing task", Completed = false };
+            _testContext.ToDos.Add(existingToDo);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.MarkToDoAsUncomplete(existingToDo.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(417));
+        }
+
+        [Test]
+        public void Test_MarkToDoAsNotCompleted_WhenExceptionOccurs_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new ToDoController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.MarkToDoAsUncomplete(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+        }
     }
 }

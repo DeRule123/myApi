@@ -83,7 +83,7 @@ namespace myAPI.API
         {
             int statusCode = await _helper.SetCompletionPropertyOfToDo(id, true);
 
-            if (statusCode == 201)
+            if (statusCode == 200)
                 return Ok(new {message = "Marked to do item as completed"});
 
             if (statusCode == 404)
@@ -101,7 +101,7 @@ namespace myAPI.API
         {
             int statusCode = await _helper.SetCompletionPropertyOfToDo(id, false);
 
-            if (statusCode == 201)
+            if (statusCode == 200)
                 return Ok(new {message = "Marked to do item as not completed"});
 
             if (statusCode == 404)
@@ -202,14 +202,14 @@ namespace myAPI.API
                 if (toDo.Completed != completed)
                 {
                     toDo.Completed = completed;
+                    _context.ToDos.Update(toDo);
                     await _context.SaveChangesAsync();
 
                     return 200;
                 }
                 return 417;
             }
-
-            catch (Exception ex)
+            catch
             {
                 return 500;
             }
