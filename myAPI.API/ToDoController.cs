@@ -202,14 +202,14 @@ namespace myAPI.API
                 if (toDo.Completed != completed)
                 {
                     toDo.Completed = completed;
+                    _context.ToDos.Update(toDo);
                     await _context.SaveChangesAsync();
 
                     return 200;
                 }
                 return 417;
             }
-
-            catch (Exception ex)
+            catch
             {
                 return 500;
             }
