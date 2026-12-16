@@ -23,42 +23,15 @@ namespace myAPI.API
         [HttpGet("all")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAll()
         {
-            try
-            {
-                var toDos = await _context.ToDos.ToListAsync();
-                if (toDos == null || toDos.Count == 0)
-                    return new List<ToDo>();
-
-                return toDos;
-            }
-
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Exception in getting all ToDos {ex}");
-                return new List<ToDo>();
-            }
+            return await _context.ToDos.ToListAsync();
         }
 
         [HttpGet("remaining")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemaining()
         {
-            try
-            {
-                var remainingToDos = await _helper.GetAllRemainingOrCompleted(false);
+            var remainingToDos = await _helper.GetAllRemainingOrCompleted(false);
 
-                if (remainingToDos == null)
-                {
-                    return new List<ToDo>();
-                }
-
-                return remainingToDos;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error when trying to get all remaining ToDos: {ex.Message}");
-
-                return new List<ToDo>();
-            }
+            return remainingToDos;
         }
 
         [HttpGet("completed")]
