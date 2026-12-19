@@ -114,7 +114,7 @@ namespace myAPI.API
                 return StatusCode(500, new { error = "Unable to complete request"});
         }
 
-        [HttpDelete("{id}/finish")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteToDo(int id)
         {
             try
@@ -124,11 +124,9 @@ namespace myAPI.API
                 if (toDo == null)
                     return NotFound($"To do with ID {id} not found");
 
-                if (toDo.Completed == true)
-                {
-                    _context.ToDos.Remove(toDo);
-                    await _context.SaveChangesAsync();
-                }
+                
+                _context.ToDos.Remove(toDo);
+                await _context.SaveChangesAsync();
                 return Ok( new { message = $"To do with ID {id} deleted" } );
             }
 
@@ -146,17 +144,11 @@ namespace myAPI.API
             try
             {
                 var completedToDos = await _helper.GetAllRemainingOrCompleted(true);
-                if (completedToDos != null)
+                if (completedToDos.Value.Any())
                 {
-                    var taretCount = completedToDos.Value?.Count();
-                    var deletedCount = await _context.Database.ExecuteSqlRawAsync(
-                        "DELETE FROM ToDos WHERE completed = {0}", true
-                    );
-
-                    if (deletedCount == taretCount)
-                        return Ok(new { message = "All completed items successfuly deleted"});
-
-                    return StatusCode(409, new { error = $"Attempted to delete all completed items but there was a mismatch"});
+                    _context.ToDos.RemoveRange(completedToDos.Value);
+                    await _context.SaveChangesAsync();
+                    return Ok(new { message = "All completed to do items deleted" });
                 }
 
                 return StatusCode(500, new {error = "Unable to complete the process due to a null exception"});
@@ -181,13 +173,7 @@ namespace myAPI.API
         {
             var remainingOrCompletedTodos = await _context.ToDos.Where(t => t.Completed == completed).ToListAsync();
 
-            if (remainingOrCompletedTodos == null)
-                return new List<ToDo>();
-
-            else
-            {
-                return remainingOrCompletedTodos;
-            }
+            return remainingOrCompletedTodos;
         }
 
         public async Task<int> SetCompletionPropertyOfToDo(int id, bool completed)
