@@ -374,5 +374,135 @@ namespace myAPI.Tests
             var objectResult = result as ObjectResult;
             Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
         }
+
+        [Test]
+        public void Test_DeleteToDo_WhenDMempty_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.DeleteToDo(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteToDo_WhenCalledWithExistingToDo_Returns200()
+        {
+            // Arrange
+            var existingToDo = new ToDo { Item = "Existing task", Completed = false };
+            _testContext.ToDos.Add(existingToDo);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteToDo(existingToDo.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteToDo_WhenCalledWithCompletedToDo_Returns200()
+        {
+            // Arrange
+            var existingToDo = new ToDo { Item = "Existing task", Completed = true };
+            _testContext.ToDos.Add(existingToDo);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteToDo(existingToDo.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteToDo_WhenExceptionOccurs_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new ToDoController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.DeleteToDo(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_DeleteAll_WhenDBempty_ReturnsStatusCode500()
+        {
+            // Act
+            var result = _controller.DeleteAllCompleted().Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_DeleteAll_WhenCalledWithCompletedToDos_Returns200()
+        {
+            // Arrange
+            var completedToDos = new List<ToDo>
+            {
+                new ToDo { Item = "Completed task 1", Completed = true },
+                new ToDo { Item = "Completed task 2", Completed = true }
+            };
+            _testContext.ToDos.AddRange(completedToDos);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteAllCompleted().Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteAll_WhenNotAllCompleted_OnlyDeletesCompletedToDos()
+        {
+            // Arrange
+            var mixedToDos = new List<ToDo>
+            {
+                new ToDo { Item = "Completed task", Completed = true },
+                new ToDo { Item = "Remaining task", Completed = false }
+            };
+            _testContext.ToDos.AddRange(mixedToDos);
+            _testContext.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteAllCompleted().Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+
+            var remainingToDos = _testContext.ToDos.ToList();
+            Assert.That(remainingToDos, Has.Exactly(1).Items);
+            Assert.That(remainingToDos[0].Item, Is.EqualTo("Remaining task"));
+        }
+
+        [Test]
+        public void Test_DeleteAll_WhenExceptionOccurs_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new ToDoController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.DeleteAllCompleted().Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+        }
     }
 }
