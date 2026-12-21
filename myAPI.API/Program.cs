@@ -66,3 +66,5 @@ void CreateDbIfNoExist(IServiceProvider services)
         context.Database.Migrate();
     }
 }
+
+public partial class Program { }
