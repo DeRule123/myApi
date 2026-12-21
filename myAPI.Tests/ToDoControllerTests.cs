@@ -7,6 +7,8 @@ using myAPI.Data.Entity;
 using myAPI.API;
 using System.Collections.Generic;
 using Moq;
+using System.Net.Http;
+using System.Net.Http.Json;
 namespace myAPI.Tests
 {
     [TestFixture]
@@ -14,6 +16,8 @@ namespace myAPI.Tests
     {
         private DataContext _testContext;
         private ToDoController _controller;
+        private ApiFactory _factory = null;
+        private HttpClient _client = null;
 
         [SetUp]
         public void SetUp()
@@ -25,12 +29,17 @@ namespace myAPI.Tests
 
             _testContext = new DataContext(options);
             _controller = new ToDoController(_testContext);
+
+            _factory = new ApiFactory();
+            _client = _factory.CreateClient();
         }
 
         [TearDown]
         public void TearDown()
         {
             _testContext?.Dispose();
+            _client?.Dispose();
+            _factory?.Dispose();
         }
 
         [Test]
@@ -233,16 +242,11 @@ namespace myAPI.Tests
         [Test]
         public void Test_CreateToDo_WhenModelStateIsInvalid_ReturnsBadRequest()
         {
-            // Arrange
-            var invalidToDo = new ToDo { Item = "", Completed = false }; // Missing required Item property
-
-            _controller.ModelState.AddModelError("Item", "The Item field is required.");
-
             // Act
-            var result = _controller.CreateToDo(invalidToDo).Result;
+            var response = _client.PostAsJsonAsync("/home/todo/add", new { }).Result;
 
             // Assert
-            Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.BadRequest));
         }
 
         [Test]
