@@ -190,5 +190,73 @@ namespace myAPI.Tests
             var objectResult = result as ObjectResult;
             Assert.That(objectResult.StatusCode, Is.EqualTo(500));
         }
+
+        [Test]
+        public void Test_UpdateWorkoutRoutine_EntryNotInDB_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.UpdateWorkoutRoutine("Tuesday", 1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_UpdateWorkoutRoutine_NotValidWorkout_ReturnsNotFound()
+        {
+            // Arrange
+            var workout = new Workout { Variant = "Weights", Exercises = new List<string>{ "Pull ups", "push ups" } };
+            _context.Workouts.Add(workout);
+            _context.SaveChanges();
+
+            var workoutRoutine = new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+            _context.WorkoutRoutines.Add(workoutRoutine);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.UpdateWorkoutRoutine(workoutRoutine.Day, workout.Id + 1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_UpdateWorkoutRoutine_ValidDayAndId_ReturnsOkObjectResult()
+        {
+            // Arrange
+            var workout = new Workout { Variant = "Weights", Exercises = new List<string>{ "Pull ups", "push ups" } };
+            _context.Workouts.Add(workout);
+            _context.SaveChanges();
+
+            var workoutRoutine = new WorkoutRoutine { Day = "Monday", WorkoutId = 2 };
+            _context.WorkoutRoutines.Add(workoutRoutine);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.UpdateWorkoutRoutine(workoutRoutine.Day, workout.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_UpdateWorkoutRoutine_WhenExceptionOccurs_InternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new WorkoutRoutineController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            var workoutRoutine = new WorkoutRoutine{ Day = "Saturday", WorkoutId = 3 };
+
+            // Act
+            var result = controller.UpdateWorkoutRoutine(workoutRoutine.Day, workoutRoutine.WorkoutId + 1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
     }
 }
