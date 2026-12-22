@@ -266,5 +266,201 @@ namespace myAPI.Tests
             // Assert
             Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.BadRequest));
         }
+
+        [Test]
+        public void Test_AddExerciseForWorkout_WhenCalledWithValidWorkout_ReturnsOk()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 1,Variant = "Variant6", Exercises = new List<string> { "Exercise11", "Exercise12" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.AddExerciseForWorkout(newWorkout.Id, "Exercise13").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_AddExerciseForWorkout_WhenCalledWithValidWorkout_AddsExerciseToWorkout()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 2, Variant = "Variant7", Exercises = new List<string> { "Exercise14", "Exercise15" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.AddExerciseForWorkout(newWorkout.Id, "Exercise16").Result;
+
+            // Assert
+            var updatedWorkout = _context.Workouts.FirstOrDefault(w => w.Id == newWorkout.Id);
+            Assert.That(updatedWorkout.Exercises, Does.Contain("Exercise16"));
+        }
+
+        [Test]
+        public void Test_AddExerciseForWorkout_WhenCalledWithInvalidWorkout_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.AddExerciseForWorkout(999, "Exercise17").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_AddExerciseForWorkout_WhenCalledEncountersException_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new WorkoutController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.AddExerciseForWorkout(1, "Exercise18").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_DeleteExerciseFromWorkout_NotWorkout_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.DeleteExerciseFromWorkout(999, "Exercise19").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteExerciseFromWorkout_WhenWorkoutDoesNotContainExercise_ReturnsExpectationFailed()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 3, Variant = "Variant8", Exercises = new List<string> { "Exercise20", "Exercise21" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteExerciseFromWorkout(newWorkout.Id, "Exercise22").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(417));
+        }
+
+        [Test]
+        public void Test_DeleteExerciseFromWorkout_WhenWorkoutContainsExercise_RemovesExerciseAndReturnsOk()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 4, Variant = "Variant9", Exercises = new List<string> { "Exercise23", "Exercise24" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteExerciseFromWorkout(newWorkout.Id, "Exercise23").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+            var updatedWorkout = _context.Workouts.FirstOrDefault(w => w.Id == newWorkout.Id);
+            Assert.That(updatedWorkout.Exercises, Does.Not.Contain("Exercise23"));
+        }
+
+        [Test]
+        public void Test_DeleteExerciseFromWorkout_WhenCalledEncountersException_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new WorkoutController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.DeleteExerciseFromWorkout(1, "Exercise25").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_DeleteExerciseFromWorkout_WhenCalledWithValidWorkoutAndExercise_RemovesExerciseFromWorkout()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 5, Variant = "Variant10", Exercises = new List<string> { "Exercise26", "Exercise27" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteExerciseFromWorkout(newWorkout.Id, "Exercise26").Result;
+
+            // Assert
+            var updatedWorkout = _context.Workouts.FirstOrDefault(w => w.Id == newWorkout.Id);
+            Assert.That(updatedWorkout.Exercises, Does.Not.Contain("Exercise26"));
+        }
+
+        [Test]
+        public void Test_DeleteWorkout_InvalidWorkoutId_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.DeleteWorkout(999).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteWorkout_ValidWorkoutId_ReturnsOk()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 6, Variant = "Variant11", Exercises = new List<string> { "Exercise28", "Exercise29" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteWorkout(newWorkout.Id).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteWorkout_ValidWorkoutId_RemovesWorkoutFromDatabase()
+        {
+            // Arrange
+            var newWorkout = new Workout { Id = 7, Variant = "Variant12", Exercises = new List<string> { "Exercise30", "Exercise31" } };
+            _context.Workouts.Add(newWorkout);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteWorkout(newWorkout.Id).Result;
+
+            // Assert
+            var deletedWorkout = _context.Workouts.FirstOrDefault(w => w.Id == newWorkout.Id);
+            Assert.That(deletedWorkout, Is.Null);
+        }
+
+        [Test]
+        public void Test_DeleteWorkout_WhenCalledEncountersException_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new WorkoutController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.DeleteWorkout(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
     }
 }
