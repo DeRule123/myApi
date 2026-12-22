@@ -8,6 +8,7 @@ using myAPI.API;
 using Moq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using Microsoft.VisualBasic;
 namespace myAPI.Tests
 {
     [TestFixture]
@@ -122,7 +123,70 @@ namespace myAPI.Tests
             var result = _controller.GetWorkoutIdForDay("Monday").Result;
 
             // Assert
-            Assert.That(result, Is.TypeOf<ObjectResult>());
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_AddNewWorkoutRoutine_ValidRoutine_ReturnsOk()
+        {
+            // Arrange
+            var workoutRoutine = new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+
+            // Act
+            var result = _controller.AddNewWorkoutRoutine(workoutRoutine).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<CreatedAtActionResult>());
+        }
+
+        [Test]
+        public void Test_AddNewWorkoutRoutine_RoutineAlreadyExist_ReturnStatusCode417()
+        {
+            // Arrange
+            var workoutRoutine = new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+            _context.WorkoutRoutines.Add(workoutRoutine);
+            _context.SaveChanges();
+
+            var duplicateRoutine = workoutRoutine;
+
+            // Act
+            var result = _controller.AddNewWorkoutRoutine(duplicateRoutine).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(417));
+
+        }
+
+        [Test]
+        public void Test_AddNewWorkoutRoutine_ModelIsNotValid_ReturnsBadRequest()
+        {
+            // Act
+            var response = _client.PostAsJsonAsync("/home/workoutRoutine/add", new {}).Result;
+
+            // Assert
+            Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.BadRequest));
+        }
+
+        [Test]
+        public void Test_AddNewWorkout_ExceptionThrown_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new WorkoutRoutineController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            var workoutRoutine = new WorkoutRoutine{ Day = "Saturday", WorkoutId = 3 };
+
+            // Act
+            var result = controller.AddNewWorkoutRoutine(workoutRoutine).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
             var objectResult = result as ObjectResult;
             Assert.That(objectResult.StatusCode, Is.EqualTo(500));
         }
