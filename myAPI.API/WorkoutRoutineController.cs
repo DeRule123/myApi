@@ -33,7 +33,7 @@ namespace myAPI.API
             }
         }
 
-        [HttpGet("{day}/workout")]
+        [HttpGet("{day}/workoutId")]
         public async Task<IActionResult> GetWorkoutIdForDay(string day)
         {
             try

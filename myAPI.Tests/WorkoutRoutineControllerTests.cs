@@ -52,5 +52,79 @@ namespace myAPI.Tests
             // Assert
             Assert.That(result.Result, Is.TypeOf<NotFoundObjectResult>());
         }
+
+        [Test]
+        public void Test_GetAll_WithRoutines_ReturnsRoutines()
+        {
+            // Arrange
+            var routine1 = new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+            var routine2 = new WorkoutRoutine { Day = "Tuesday", WorkoutId = 2 };
+            _context.WorkoutRoutines.Add(routine1);
+            _context.WorkoutRoutines.Add(routine2);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.GetAll().Result;
+
+            // Assert
+            Assert.That(result.Value.Count(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Test_GetAll_Exception_ReturnsInternalServerError()
+        {
+            // Arrange
+            _context.Dispose(); // Dispose the context to simulate an exception
+
+            // Act
+            var result = _controller.GetAll().Result;
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<ObjectResult>());
+            var objectResult = result.Result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
+        public void Test_GetWorkoutIdForDay_NoRoutine_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.GetWorkoutIdForDay("Monday").Result;
+
+            // Assert
+            Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_GetWorkoutIdForDay_WithRoutine_ReturnsWorkoutId()
+        {
+            // Arrange
+            var routine = new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+            _context.WorkoutRoutines.Add(routine);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.GetWorkoutIdForDay("Monday").Result;
+
+            // Assert
+            Assert.That(result, Is.TypeOf<OkObjectResult>());
+            var okResult = result as OkObjectResult;
+            Assert.That(okResult.Value.ToString(), Does.Contain("Workout id for day Monday is 1"));
+        }
+
+        [Test]
+        public void Test_GetWorkoutIdForDay_Exception_ReturnsInternalServerError()
+        {
+            // Arrange
+            _context.Dispose(); // Dispose the context to simulate an exception
+
+            // Act
+            var result = _controller.GetWorkoutIdForDay("Monday").Result;
+
+            // Assert
+            Assert.That(result, Is.TypeOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
     }
 }
