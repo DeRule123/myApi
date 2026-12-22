@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using myAPI.Data;
 using myAPI.Data.Entity;
 
-namespace myAPI.API.Controllers
+namespace myAPI.API
 {
     [ApiController]
     [Route("home/[controller]")]
@@ -37,13 +37,13 @@ namespace myAPI.API.Controllers
         }
 
         [HttpGet("{variant}/allExercises")]
-        public async Task<ActionResult<IEnumerable<string>>> GetAllExcersiesForVariant(string variant)
+        public async Task<ActionResult<IEnumerable<string>>> GetAllExercisesForVariant(string variant)
         {
             try
             {
                 var allWorkoutsOfVaraint = await _context.Workouts.Where(w => w.Variant == variant).ToListAsync();
                 if (allWorkoutsOfVaraint == null || allWorkoutsOfVaraint.Count == 0)
-                    return new List<string>();
+                    return new List<string> { $"No workouts found for variant {variant}" };
 
                 List<string> allExercises = new List<string>();
 
@@ -68,7 +68,7 @@ namespace myAPI.API.Controllers
             {
                 var workout = await _context.Workouts.FirstOrDefaultAsync(w => w.Id == id);
                 if (workout == null)
-                    return new List<string>();
+                    return new List<string> { $"No workout found with id {id}" };
 
                 return workout.Exercises;
             }
@@ -95,7 +95,7 @@ namespace myAPI.API.Controllers
             }
         }
 
-        [HttpPost("workout/add")]
+        [HttpPost("add")]
         public async Task<IActionResult> AddWorkout([FromBody] Workout workout)
         {
             try
