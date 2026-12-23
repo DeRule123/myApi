@@ -258,5 +258,15 @@ namespace myAPI.Tests
             var objectResult = result as ObjectResult;
             Assert.That(objectResult.StatusCode, Is.EqualTo(500));
         }
+
+        [Test]
+        public void Test_ChangeDayOfWorkoutRoutine_WhenIdInvalid_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.ChangeDayOfWorkoutRoutine(1, "Monday").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
     }
 }
