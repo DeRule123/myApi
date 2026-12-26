@@ -55,7 +55,6 @@ namespace myAPI.API
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Encountered and exception: {ex.Message}");
                     return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
                 }
             }

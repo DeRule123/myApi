@@ -24,15 +24,14 @@ namespace myAPI.API
             try
             {
                 var workouts = await _context.Workouts.ToListAsync();
-                if (workouts == null || workouts.Count == 0)
-                    return new List<Workout>();
+                if (workouts.Count == 0)
+                    return NotFound();
 
                 return workouts;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Encountered exception when trying to get all workouts: {ex.Message}");
-                return new List<Workout>();
+                return StatusCode(500, new { error = $"Internal server error due to the following excpetion: {ex.Message}"});
             }
         }
 
@@ -42,8 +41,8 @@ namespace myAPI.API
             try
             {
                 var allWorkoutsOfVaraint = await _context.Workouts.Where(w => w.Variant == variant).ToListAsync();
-                if (allWorkoutsOfVaraint == null || allWorkoutsOfVaraint.Count == 0)
-                    return new List<string> { $"No workouts found for variant {variant}" };
+                if (allWorkoutsOfVaraint.Count == 0)
+                    return NotFound();
 
                 List<string> allExercises = new List<string>();
 
@@ -57,7 +56,7 @@ namespace myAPI.API
             }
             catch (Exception ex)
             {
-                return new List<string> { ex.Message };
+                return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
             }
         }
 
@@ -68,13 +67,13 @@ namespace myAPI.API
             {
                 var workout = await _context.Workouts.FirstOrDefaultAsync(w => w.Id == id);
                 if (workout == null)
-                    return new List<string> { $"No workout found with id {id}" };
+                    return NotFound();
 
                 return workout.Exercises;
             }
             catch (Exception ex)
             {
-                return new List<string> { ex.Message };
+                return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
             }
         }
 
@@ -85,13 +84,13 @@ namespace myAPI.API
             {
                 var workout = await _context.Workouts.FirstOrDefaultAsync(w => w.Id == id);
                 if (workout == null)
-                    return string.Empty;
+                    return NotFound();
 
                 return workout.Variant;
             }
             catch (Exception ex)
             {
-                return ex.Message;
+                return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
             }
         }
 
