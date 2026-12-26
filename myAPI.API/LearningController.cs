@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualBasic;
@@ -23,15 +24,14 @@ namespace myAPI.API
             try
             {
                 var learningItems = await _context.Learnings.ToListAsync();
-                if (learningItems == null)
-                    return new List<Learning>();
+                if (learningItems.Count == 0)
+                    return NotFound();
 
                 return learningItems;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Encountered exception when trying to get subjects for learning: {ex.Message}");
-                return new List<Learning>();
+                return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
             }
         }
 
@@ -41,8 +41,8 @@ namespace myAPI.API
             try
             {
                 var learningForSubject = await _context.Learnings.Where(l => l.Subjects.Contains(subject)).ToListAsync();
-                if (learningForSubject == null || learningForSubject.Count == 0)
-                    return new List<string>();
+                if (learningForSubject.Count == 0)
+                    return NotFound();
 
                 var days = new List<string>();
 
@@ -58,7 +58,7 @@ namespace myAPI.API
             }
             catch (Exception ex)
             {
-                return new List<string> { ex.Message };
+                return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
             }
         }
 
@@ -68,14 +68,14 @@ namespace myAPI.API
             try
             {
                 var subjectsOnDay = await _context.Learnings.Where(l => l.Day == day).SelectMany(l => l.Subjects).ToListAsync();
-                if (subjectsOnDay == null || subjectsOnDay.Count == 0)
-                    return new List<string>();
+                if (subjectsOnDay.Count == 0)
+                    return NotFound();
 
                 return subjectsOnDay;
             }
             catch (Exception ex)
             {
-                return new List<string> { ex.Message };
+                return StatusCode(500, new { error = $"Internal server erorr due to the following exception: {ex.Message}"});
             }
         }
 
@@ -85,7 +85,7 @@ namespace myAPI.API
             try
             {
                 if (!ModelState.IsValid)
-                    return BadRequest();
+                    return BadRequest(ModelState);
 
                 var learningInDB = await _context.Learnings.FirstOrDefaultAsync(l => l.Day == learning.Day);
                 if (learningInDB != null)
