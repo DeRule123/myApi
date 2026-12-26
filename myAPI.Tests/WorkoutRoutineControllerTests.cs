@@ -9,6 +9,7 @@ using Moq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using Microsoft.VisualBasic;
+using System.Net.WebSockets;
 namespace myAPI.Tests
 {
     [TestFixture]
@@ -267,6 +268,64 @@ namespace myAPI.Tests
 
             // Assert
             Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_ChangeDayOfWorkoutRoutine_WhenValidDayAndId_ReturnsOK()
+        {
+            // Arrange
+            var workoutRoutine = new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+            _context.WorkoutRoutines.Add(workoutRoutine);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.ChangeDayOfWorkoutRoutine(1, "Wednesday").Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteWorkoutRoutine_NoRoutine_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.DeleteWorkoutRoutine(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteWorkoutRoutine_ValidRoutine_ReturnsOk()
+        {
+            // Arrange
+            var routine =  new WorkoutRoutine { Day = "Monday", WorkoutId = 1 };
+            _context.WorkoutRoutines.Add(routine);
+            _context.SaveChanges();
+
+            // Act
+            var result = _controller.DeleteWorkoutRoutine(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        }
+
+        [Test]
+        public void Test_DeleteWorkoutRoutine_ExceptionOccurs_ReturnsInternalServerError()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new WorkoutRoutineController(mockContext.Object);
+
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            // Act
+            var result = controller.DeleteWorkoutRoutine(1).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
         }
     }
 }
