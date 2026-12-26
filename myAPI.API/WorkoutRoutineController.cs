@@ -22,19 +22,18 @@ namespace myAPI.API
             try
             {
                 var workoutRoutines = await _context.WorkoutRoutines.ToListAsync();
-                if (workoutRoutines == null)
-                    return new List<WorkoutRoutine>();
+                if (workoutRoutines.Count == 0)
+                    return NotFound("No workout routines found");
 
                 return workoutRoutines;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Encoutnered exception when getting all workout routines: {ex.Message}");
-                return new List<WorkoutRoutine>();
+                return StatusCode(500, new { error = $"Unable to complete request due to exception: {ex.Message}" });
             }
         }
 
-        [HttpGet("{day}/workout")]
+        [HttpGet("{day}/workoutId")]
         public async Task<IActionResult> GetWorkoutIdForDay(string day)
         {
             try
