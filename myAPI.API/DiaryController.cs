@@ -22,15 +22,15 @@ namespace myAPI.API
             try
             {
                 var diaryEntries = await _context.DiaryEntries.ToListAsync();
-                if (diaryEntries == null)
-                    return new List<DiaryEntry>();
+                if (diaryEntries.Count == 0)
+                    return NotFound("No Dairy entries found");
 
                 return diaryEntries;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Encountered exception when trying to get all diary entries: {ex.Message}");
-                return new List<DiaryEntry>();
+                return StatusCode(500, new { error = $"Internal server erorr due to the following exception: {ex.Message}"});
             }
         }
 
@@ -40,7 +40,7 @@ namespace myAPI.API
             DateTime entryDate;
             if (!DateTime.TryParse(date, out entryDate))
             {
-                return string.Empty;
+                return BadRequest(new { error = "Invalid date format"});
             }
 
             if (entryDate < DateTime.Now)
@@ -48,20 +48,19 @@ namespace myAPI.API
                 try
                 {
                     var diaryEntry = await _context.DiaryEntries.FirstOrDefaultAsync(d => d.Date == entryDate);
-                    if (diaryEntry != null)
-                        return diaryEntry.Entry;
+                    if (diaryEntry == null)
+                        return NotFound();
 
-                    return string.Empty;
+                    return diaryEntry.Entry;
                 }
                 catch (Exception ex)
                 {
                     Console.WriteLine($"Encountered and exception: {ex.Message}");
-                    return string.Empty;
+                    return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
                 }
             }
-            return string.Empty;
 
-            // need to hadle if the date is in the future
+            return BadRequest(new { error = "Date is in the future"});
 
         }
 
