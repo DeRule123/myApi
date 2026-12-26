@@ -43,26 +43,13 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAllWorkouts_WhenNoWorkouts_ReturnsEmptyList()
+        public void Test_GetAllWorkouts_WhenNoWorkouts_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAllWorkouts().Result;
 
             // Assert
-            Assert.That(result.Value, Is.Empty);
-        }
-
-        [Test]
-        public void Test_GetAllWorkouts_WhenDBEmpty_ReturnsColleciton()
-        {
-            // Arrange
-            var emptyWorkouts = new List<Workout>();
-
-            // Act
-            var result = _controller.GetAllWorkouts().Result;
-
-            // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<Workout>>());
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -86,23 +73,13 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAllExcersisesForVariant_WhenNoWorkouts_ReturnsStringColleciton()
+        public void Test_GetAllExcersisesForVariant_WhenNoWorkouts_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAllExercisesForVariant("NonExistentVariant").Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<string>>());
-        }
-
-        [Test]
-        public void Test_GetAllExercisesForVariant_WhenNoWorkouts_ReturnsListWithErrorMessage()
-        {
-            // Act
-            var result = _controller.GetAllExercisesForVariant("NonExistentVariant").Result;
-
-            // Assert
-            Assert.That(result.Value.First(), Does.Contain("No workouts found for variant NonExistentVariant"));
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -152,23 +129,13 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAllExercisesForWorkout_WhenNoWorkout_ReturnsStringColleciton()
+        public void Test_GetAllExercisesForWorkout_WhenNoWorkout_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAllExercisesForWorkout(999).Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<string>>());
-        }
-
-        [Test]
-        public void Test_GetAllExercisesForWorkout_WhenNoWorkout_ReturnsListWithErrorMessage()
-        {
-            // Act
-            var result = _controller.GetAllExercisesForWorkout(999).Result;
-
-            // Assert
-            Assert.That(result.Value.First(), Does.Contain("No workout found with id 999"));
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]

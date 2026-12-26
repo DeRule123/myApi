@@ -43,23 +43,13 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAllToDos_WhenCalled_ReturnsACollection()
+        public void Test_GetAllToDos_WhenEmptyDB_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAll().Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<ToDo>>());
-        }
-
-        [Test]
-        public void Test_GetAllToDos_WhenDBempty_ReturnsEmptyCollection()
-        {
-            // Act
-            var result = _controller.GetAll().Result;
-
-            // Assert
-            Assert.That(result.Value, Is.Empty);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -82,7 +72,7 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAllRemainingToDos_WhenAllCOmpleted_ReturnsEmptyCollection()
+        public void Test_GetAllRemainingToDos_WhenAllCompleted_ReturnsNotFound()
         {
             // Arrange
             var testToDos = new List<ToDo>
@@ -97,19 +87,17 @@ namespace myAPI.Tests
             var result = _controller.GetAllRemaining().Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<ToDo>>());
-            Assert.That(result.Value, Is.Empty);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
-        public void Test_GetAllRemainingToDos_WhenEmptyDb_ReturnsEmptyCollection()
+        public void Test_GetAllRemainingToDos_WhenEmptyDb_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAllRemaining().Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<ToDo>>());
-            Assert.That(result.Value, Is.Empty);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -136,18 +124,17 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAllCompletedToDos_WhenEmptyDb_ReturnsEmptyCollection()
+        public void Test_GetAllCompletedToDos_WhenEmptyDb_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAllCompleted().Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<ToDo>>());
-            Assert.That(result.Value, Is.Empty);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
-        public void Test_GetAllCompletedToDos_WhenAllRemaining_ReturnsEmptyCollection()
+        public void Test_GetAllCompletedToDos_WhenAllRemaining_ReturnsNotFound()
         {
             // Arrange
             var testToDos = new List<ToDo>
@@ -162,8 +149,7 @@ namespace myAPI.Tests
             var result = _controller.GetAllCompleted().Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<ToDo>>());
-            Assert.That(result.Value, Is.Empty);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -438,15 +424,13 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_DeleteAll_WhenDBempty_ReturnsStatusCode500()
+        public void Test_DeleteAll_WhenDBempty_ReturnsNotFound()
         {
             // Act
             var result = _controller.DeleteAllCompleted().Result;
 
             // Assert
-            Assert.That(result, Is.InstanceOf<ObjectResult>());
-            var objectResult = result as ObjectResult;
-            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
         }
 
         [Test]

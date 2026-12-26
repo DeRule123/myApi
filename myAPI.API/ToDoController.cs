@@ -1,4 +1,5 @@
 using System;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using myAPI.Data;
@@ -23,15 +24,23 @@ namespace myAPI.API
         [HttpGet("all")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAll()
         {
-            return await _context.ToDos.ToListAsync();
+            var toDos = await _context.ToDos.ToListAsync();
+
+            if (toDos.Count == 0)
+                return NotFound();
+
+            return toDos;
         }
 
         [HttpGet("remaining")]
         public async Task<ActionResult<IEnumerable<ToDo>>> GetAllRemaining()
         {
             var remainingToDos = await _helper.GetAllRemainingOrCompleted(false);
+            if (remainingToDos.Value?.Any() == false)
+                return NotFound();
 
             return remainingToDos;
+            
         }
 
         [HttpGet("completed")]
@@ -41,15 +50,14 @@ namespace myAPI.API
             {
                 var completedToDos = await _helper.GetAllRemainingOrCompleted(true);
 
-                if (completedToDos == null)
-                    return new List<ToDo>();
+                if (completedToDos.Value?.Any() == false)
+                    return NotFound();
 
                 return completedToDos;   
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error when trying to get all completed ToDos: {ex.Message}");
-                return new List<ToDo>();
+                return StatusCode(500, new { error = $"Internal server error due to the following exception: {ex.Message}"});
             }
         }
 
@@ -151,7 +159,7 @@ namespace myAPI.API
                     return Ok(new { message = "All completed to do items deleted" });
                 }
 
-                return StatusCode(500, new {error = "Unable to complete the process due to a null exception"});
+                return NotFound("Not completed items to delete");
             }
             catch (Exception ex)
             {

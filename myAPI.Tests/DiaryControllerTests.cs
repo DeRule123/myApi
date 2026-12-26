@@ -45,23 +45,13 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetAll_WhenDBempty_ReturnsCollection()
+        public void Test_GetAll_WhenDBempty_ReturnsNotFound()
         {
             // Act
             var result = _controller.GetAll().Result;
 
             // Assert
-            Assert.That(result.Value, Is.InstanceOf<IEnumerable<DiaryEntry>>());
-        }
-
-        [Test]
-        public void Test_GetAll_WhenDBEmpty_ReturnsEmptyCollection()
-        {
-            // Act
-            var result = _controller.GetAll().Result;
-
-            // Assert
-            Assert.That(result.Value, Is.Empty);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundObjectResult>());
         }
 
         [Test]
@@ -83,6 +73,21 @@ namespace myAPI.Tests
         }
 
         [Test]
+        public void Test_GetAll_WhenEncountersException_ReturnsInternalServerError()
+        {
+            // Arrange
+            _testContext?.Dispose();
+
+            // Act
+            var result = _controller.GetAll().Result;
+
+            // Assert
+            Assert.That(result.Result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result.Result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+        }
+
+        [Test]
         public void Test_GetEntry_WhenEntryExists_ReturnsEntry()
         {
             // Arrange
@@ -99,7 +104,7 @@ namespace myAPI.Tests
         }
 
         [Test]
-        public void Test_GetEntry_WhenEntryDoesNotExist_ReturnsEmptyString()
+        public void Test_GetEntry_WhenEntryDoesNotExist_ReturnsNotFound()
         {
             // Arrange
             var entryDate = DateTime.Now.Date;
@@ -108,11 +113,11 @@ namespace myAPI.Tests
             var result = _controller.GetEntry(entryDate.ToString("yyyy-MM-dd")).Result;
 
             // Assert
-            Assert.That(result.Value, Is.EqualTo(string.Empty));
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
-        public void Test_GetEntry_WhenDateIsInFuture_ReturnsEmptyString()
+        public void Test_GetEntry_WhenDateIsInFuture_ReturnsBadRequest()
         {
             // Arrange
             var futureDate = DateTime.Now.AddDays(1).Date;
@@ -121,11 +126,11 @@ namespace myAPI.Tests
             var result = _controller.GetEntry(futureDate.ToString("yyyy-MM-dd")).Result;
 
             // Assert
-            Assert.That(result.Value, Is.EqualTo(string.Empty));
+            Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
         }
 
         [Test]
-        public void Test_GetEntry_WhenDateIsInvalid_ReturnsEmptyString()
+        public void Test_GetEntry_WhenDateIsInvalid_ReturnsBadRequest()
         {
             // Arrange
             var invalidDate = "invalid-date";
@@ -134,7 +139,22 @@ namespace myAPI.Tests
             var result = _controller.GetEntry(invalidDate).Result;
 
             // Assert
-            Assert.That(result.Value, Is.EqualTo(string.Empty));
+            Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
+        }
+
+        [Test]
+        public void Test_GetEntry_ExceptionThrown_ReturnsStatusCode500()
+        {
+            // Arrange
+            _testContext.Dispose();
+
+            // Act
+            var result = _controller.GetEntry(DateTime.Now.ToString()).Result;
+
+            // Assert
+            Assert.That(result.Result, Is.InstanceOf<ObjectResult>());
+            var objectResult = (ObjectResult)result.Result;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
         }
 
         [Test]
@@ -158,6 +178,25 @@ namespace myAPI.Tests
 
             // Assert
             Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.BadRequest));
+        }
+
+        [Test]
+        public void Test_CreateDiaryEntry_WhenExceptionThrown_ReturnsBadRequest()
+        {
+            // Arrange
+            var mockContext = new Mock<DataContext>();
+            var controller = new DiaryController(mockContext.Object);
+            mockContext.Setup(c => c.SaveChangesAsync(default)).ThrowsAsync(new Exception("Database error"));
+
+            var diaryEntry = new DiaryEntry { Date = DateTime.Now, Entry = "Test entry" };
+            
+            // Act
+            var result = controller.CreateDiaryEntry(diaryEntry).Result;
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = (ObjectResult)result;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
         }
     }
 }
